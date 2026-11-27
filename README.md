@@ -24,7 +24,6 @@ and AppID `1422450`.
 >
 > The `linux-arm64` build cannot run directly on stock Android. It may run inside an ARM64 Debian or Ubuntu environment using Termux and PRoot without CPU emulation, but this configuration is not covered by automated testing. Android background execution, battery optimization and network restrictions may interrupt the relay. A dedicated Android APK and foreground service will be required for reliable native deployment.
 
-
 For Raspberry Pi and other new ARM deployments, use a 64-bit operating system
 and the `linux-arm64` build. The ARM targets are produced automatically, but
 validation on physical ARM hardware is still in progress.
@@ -32,6 +31,20 @@ validation on physical ARM hardware is still in progress.
 The service is managed .NET code and does not use architecture-specific native
 libraries. Framework-dependent builds use `AnyCPU`; self-contained builds
 include the runtime and native launcher for the selected target.
+
+## Tested environments
+
+| Environment | Runtime | Status |
+| --- | --- | --- |
+| Windows x86-64 PC | `win-x64` | Tested |
+| Debian 12 x86-64 in VirtualBox | `linux-x64` | Tested |
+| Raspberry Pi with a 64-bit OS | `linux-arm64` | Tested on physical hardware |
+| 32-bit ARM Linux device | `linux-arm` | Build available, not tested on physical hardware |
+| Android ARM64 with Termux/PRoot | `linux-arm64` | Not tested and not officially supported |
+
+The `linux-arm64` build has been validated on physical Raspberry Pi hardware.
+The `linux-arm` build is produced automatically but has not yet been tested on
+a physical 32-bit ARM device.
 
 ## Current capabilities
 
@@ -61,15 +74,13 @@ include the runtime and native launcher for the selected target.
 ├── Program.cs
 ├── SdrRelayService.cs
 ├── SDR-Relay.csproj
-├── appsettings.json
-└── sdr-relays.ini
+└── appsettings.json
 ```
 
 - `Program.cs` starts the .NET Worker Service.
 - `SdrRelayService.cs` contains the UDP SDR implementation.
 - `Generated/` contains protobuf-generated C# types.
 - `appsettings.json` configures the relay process.
-- `sdr-relays.ini` is an example of the configuration consumed by SKYNET.
 
 ## Download a ready-to-run build
 
@@ -255,7 +266,6 @@ $env:Sdr__PopId = "arm"
 
 ## SKYNET configuration
 
-SKYNET can advertise custom SDR POPs and endpoints using `sdr-relays.ini`.
 
 Example:
 
@@ -289,14 +299,6 @@ Ping=1
 
 Use an address reachable by the client. Do not advertise `127.0.0.1` for a
 relay running on another host.
-
-SKYNET already reads `sdr-relays.ini`, but automatic generation of this file is
-not implemented yet. The example file must currently be created or updated
-manually.
-
-> [!NOTE]
-> `sdr-relays.ini` is included in this repository temporarily as a manually maintained configuration example. Once automatic relay configuration generation and distribution are implemented in SKYNET, this file will be removed to prevent duplicated or outdated configuration.
-
 
 ## Network topology requirement
 
@@ -384,8 +386,7 @@ verify the firewall and NAT configuration.
 - more complete Steam Datagram Relay protocol handling
 - multi-POP configuration and diagnostics
 - SKYNET GC integration
-- automatic `sdr-relays.ini` generation
-- validation on physical ARM64 and ARM32 hardware
+- validation on physical ARM32 hardware
 
 ## Related projects
 
