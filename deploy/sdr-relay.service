@@ -1,0 +1,15 @@
+[Unit]
+Description=SKYNET SDR Relay
+After=network.target
+
+[Service]
+Type=simple
+User=sdr-relay
+Group=sdr-relay
+WorkingDirectory=/opt/sdr-relay
+ExecStart=/opt/sdr-relay/SDR-Relay
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -84,7 +84,7 @@ public sealed class SdrRelayService : BackgroundService
                 "SDR relay failed to bind UDP port {Port}",
                 _port);
 
-            return;
+            throw;
         }
 
         _logger.LogInformation(

@@ -179,6 +179,46 @@ The default listen endpoint is:
 
 Stop the process with `Ctrl+C`.
 
+### Run independently of SSH on Linux
+
+On a Linux host using systemd, install the published or extracted
+self-contained build as a system service. Unlike a foreground SSH process, the
+service keeps running after logout and starts automatically after a reboot.
+
+The following commands assume the current directory contains the extracted
+artifact or publish output, including `SDR-Relay` and `appsettings.json`.
+They install it in `/opt/sdr-relay`:
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin sdr-relay
+sudo install -d -o root -g root -m 755 /opt/sdr-relay
+sudo cp -a ./. /opt/sdr-relay/
+sudo chmod +x /opt/sdr-relay/SDR-Relay
+```
+
+Run `useradd` only if the `sdr-relay` system account does not already exist.
+The service runs as that unprivileged account, so its files and any
+configuration must be readable by it.
+
+Install the included [`deploy/sdr-relay.service`](deploy/sdr-relay.service)
+unit and start the service:
+
+```bash
+sudo install -m 644 /opt/sdr-relay/deploy/sdr-relay.service /etc/systemd/system/sdr-relay.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now sdr-relay.service
+sudo systemctl status sdr-relay.service
+```
+
+Use `sudo journalctl -u sdr-relay.service -f` to follow the logs,
+`sudo systemctl restart sdr-relay.service` to apply configuration changes,
+and `sudo systemctl stop sdr-relay.service` to stop it. A stopped service
+remains enabled for the next boot; use `sudo systemctl disable --now
+sdr-relay.service` to stop it and disable automatic startup. Unexpected
+failures are restarted automatically. Adjust `WorkingDirectory` and
+`ExecStart` in the unit if you install to another location, and run
+`sudo systemctl daemon-reload` after changing the unit.
+
 ## Relay process configuration
 
 The service reads standard .NET configuration from `appsettings.json`, command

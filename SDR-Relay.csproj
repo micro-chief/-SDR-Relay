@@ -15,4 +15,8 @@
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Update="deploy/sdr-relay.service" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>
